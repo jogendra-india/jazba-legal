@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete your Jazba account</title><link rel="stylesheet" href="style.css">
+<script src="https://accounts.google.com/gsi/client" async defer onload="jazbaInit()"></script>
+</head>
+<body><main>
+<div class="logo">JAZBA<span>.</span></div>
+<h1>Delete your Jazba account</h1>
+
+<p>Deleting your account permanently removes your profile, workouts, excuses, goals, photos, buddy history, pokes, coach notes and notification tokens. It can't be undone.</p>
+
+<div class="box">
+<h2 style="margin-top:0">Option 1: in the app</h2>
+<p>Open Jazba → Profile → <b>Delete my account and data</b> → type DELETE.</p>
+</div>
+
+<div class="box">
+<h2 style="margin-top:0">Option 2: here, with Google</h2>
+<p>Sign in with the Google account you use for Jazba. You'll be asked to confirm before anything is deleted.</p>
+<div id="gbtn"></div>
+<p id="status" class="muted" role="status"></p>
+</div>
+
+<div class="box">
+<h2 style="margin-top:0">Option 3: by email</h2>
+<p>If you can't use either of the above, write to <a href="mailto:jogiitr@gmail.com?subject=Delete%20my%20Jazba%20account">jogiitr@gmail.com</a> from the email address of your Jazba account. We delete it and reply once it's done.</p>
+</div>
+
+<p class="muted">Leaving a toli is not the same as deleting your account: your data stays with your account. See the <a href="privacy.html">privacy policy</a> for details.</p>
+
+<script>
+  // The Web client ID of Firebase project jazba-22939 (not a secret).
+  var GOOGLE_WEB_CLIENT_ID = '';
+  var API = 'https://ledgerbal.com/api/pulse/auth/google/delete/';
+  function jazbaInit() {
+    if (!GOOGLE_WEB_CLIENT_ID || !window.google || !google.accounts) {
+      say('This option is being set up. Please use option 1 or 3 for now.');
+      return;
+    }
+    google.accounts.id.initialize({ client_id: GOOGLE_WEB_CLIENT_ID, callback: jazbaDelete });
+    google.accounts.id.renderButton(document.getElementById('gbtn'), { theme: 'filled_black', text: 'continue_with' });
+  }
+  function say(t) { document.getElementById('status').textContent = t; }
+  function jazbaDelete(resp) {
+    if (!resp || !resp.credential) { say('Google sign-in did not complete.'); return; }
+    if (!confirm('Delete your Jazba account and all its data for good?')) { say('Nothing was deleted.'); return; }
+    say('Deleting…');
+    fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: resp.credential })
+    }).then(function (r) {
+      if (r.status === 204) say('Your Jazba account and its data are deleted.');
+      else if (r.status === 404) say('No Jazba account uses this Google account. If you signed in with a name and password, delete it in the app or write to us.');
+      else say('Something went wrong (' + r.status + '). Please try again, or write to us.');
+    }).catch(function () { say('Could not reach the server. Please try again.'); });
+  }
+</script>
+</main></body></html>
